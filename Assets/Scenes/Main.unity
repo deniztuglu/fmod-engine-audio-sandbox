@@ -470,7 +470,6 @@ MonoBehaviour:
   - {fileID: 4354264783734175154}
   _skyboxes:
   - {fileID: 2100000, guid: d7ee8aedd5a9c4b9cb1def2dadf0ff5c, type: 2}
-  - {fileID: 2100000, guid: 9ffc0108eaa654e51a30ea6321b232e5, type: 2}
   _transitionPlayable: {fileID: 1674071982}
   _transitionSound:
     Guid:
@@ -1083,6 +1082,8 @@ GameObject:
   - component: {fileID: 1182334239}
   - component: {fileID: 1182334238}
   - component: {fileID: 1182334237}
+  - component: {fileID: 1182334241}
+  - component: {fileID: 1182334242}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -1177,6 +1178,41 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1182334241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182334236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a304d989998e4dc3b511a4890d0592eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TouchControls
+  _hud: {fileID: 1182334239}
+  _keyboardHints:
+  - {fileID: 1920037824}
+  - {fileID: 423100128}
+  _orbitDegreesPerSwipe: 180
+--- !u!114 &1182334242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182334236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7477b205d15a4cb289aa50fdb65eaead, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PhoneLayout
+  _hud: {fileID: 1182334238}
+  _telemetry: {fileID: 1407223001}
+  _portraitHudWidth: 1000
+  _portraitTitleWidth: 1350
+  _portraitTitleTop: 230
+  _minHorizontalFov: 50
 --- !u!1 &1407223000
 GameObject:
   m_ObjectHideFlags: 0

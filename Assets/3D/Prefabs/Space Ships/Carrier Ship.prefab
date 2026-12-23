@@ -127,7 +127,7 @@ MonoBehaviour:
   shipModel: {fileID: 5679993833630257130}
   maxTiltAngle: 4
   tiltSpeed: 4
-  showDebug: 1
+  showDebug: 0
 --- !u!1 &5163992940221378054
 GameObject:
   m_ObjectHideFlags: 0

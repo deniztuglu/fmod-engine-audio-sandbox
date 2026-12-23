@@ -26,7 +26,7 @@ public class SpaceshipController : MonoBehaviour
     public float tiltSpeed = 4f;
 
     [Header("Debug")]
-    public bool showDebug = true;
+    public bool showDebug = false;
 
     private EventInstance engineInstance;
     private float currentRPM;
@@ -84,7 +84,7 @@ public class SpaceshipController : MonoBehaviour
     void Update()
     {
         //Input
-        float throttleInput = Input.GetAxis("Vertical");
+        float throttleInput = Mathf.Max(Input.GetAxis("Vertical"), TouchControls.Throttle);
         targetRPM = Mathf.Lerp(idleRPM, maxRPM, Mathf.Clamp01(throttleInput));
 
         float activeSmoothTime = (targetRPM > currentRPM) ? timeToReachMax : timeToDropToIdle;

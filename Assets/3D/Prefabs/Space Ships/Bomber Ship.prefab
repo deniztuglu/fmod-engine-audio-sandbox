@@ -447,7 +447,7 @@ MonoBehaviour:
       Data2: 1192914175
       Data3: -184829303
       Data4: 276012786
-    Path: event:/Fighter/FighterEngine
+    Path: event:/Bomber/BomberEngine
   rpmParameterName: Engine_RPM
   loadParameterName: Engine_Load
   idleRPM: 10
@@ -457,7 +457,7 @@ MonoBehaviour:
   shipModel: {fileID: 2443815791513669545}
   maxTiltAngle: 6
   tiltSpeed: 4
-  showDebug: 1
+  showDebug: 0
 --- !u!1 &8509095001364967153
 GameObject:
   m_ObjectHideFlags: 0

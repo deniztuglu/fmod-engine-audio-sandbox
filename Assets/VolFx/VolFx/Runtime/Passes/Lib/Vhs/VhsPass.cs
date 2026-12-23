@@ -140,15 +140,22 @@ namespace VolFx
 			
 			
             // params
-			_playTimeTape = (_playTimeTape + Time.unscaledDeltaTime) % (_tape.Length / _frameRate);
-			mat.SetTexture(s_VhsTex, _tape[Mathf.FloorToInt(_playTimeTape * _frameRate)]);
-			
-			_playTimeShades = (_playTimeShades + Time.unscaledDeltaTime) % (_shades.Length / _frameRate);
-			mat.SetTexture(s_ShadesTex, _shades[Mathf.FloorToInt(_playTimeShades * _frameRate)]);
+			// Tech demo change: the frame lists may be empty, see _editorValidate
+			mat.SetTexture(s_VhsTex, _nextFrame(_tape, ref _playTimeTape));
+			mat.SetTexture(s_ShadesTex, _nextFrame(_shades, ref _playTimeShades));
 			mat.SetTexture(s_NoiseTex, _noiseTex);
             
             return true;
         }
+
+		private Texture _nextFrame(Texture2D[] frames, ref float playTime)
+		{
+			if (frames == null || frames.Length == 0)
+				return Texture2D.blackTexture;
+			
+			playTime = (playTime + Time.unscaledDeltaTime) % (frames.Length / _frameRate);
+			return frames[Mathf.FloorToInt(playTime * _frameRate)];
+		}
 
 		private void OnValidate()
 		{
@@ -188,8 +195,11 @@ namespace VolFx
 			}
         }
 
-        protected override bool _editorValidate => _tape == null || _tape.Length == 0 || (Application.isPlaying == false && _tape.Any(n => n == null))
-							|| _shades == null || _shades.Length == 0 || (Application.isPlaying == false && _shades.Any(n => n == null));
+		// Tech demo change: empty frame lists stay empty. The volume profiles leave Tape and Shades at 0, so the 375
+		// frames were never visible, but loading them took about 164 MB on phones. To use Tape or Shades again,
+		// restore the original check here, which refills both lists: _tape.Length == 0 || _shades.Length == 0
+        protected override bool _editorValidate => _tape == null || (Application.isPlaying == false && _tape.Any(n => n == null))
+							|| _shades == null || (Application.isPlaying == false && _shades.Any(n => n == null));
 		protected override void _editorSetup(string folder, string asset)
         {
 #if UNITY_EDITOR

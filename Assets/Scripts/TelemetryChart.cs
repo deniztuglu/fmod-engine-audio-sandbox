@@ -35,7 +35,7 @@ public class TelemetryChart : MonoBehaviour
     private SpaceshipController currentShip;
     private float nextUpdateTime;
     private Image chartBackground;
-    private List<GameObject> chartLines = new List<GameObject>();
+    private TelemetryLines chartLines;
     private Camera uiCamera;
     private Vector2 lastChartSize;
     private int currentRenderQuality = 1;
@@ -102,6 +102,19 @@ public class TelemetryChart : MonoBehaviour
         }
         chartBackground.color = backgroundColor;
 
+        // One graphic draws every line, stretched over the chart area
+        if (chartLines == null)
+        {
+            var linesObject = new GameObject("Lines", typeof(RectTransform));
+            linesObject.layer = chartArea.gameObject.layer;
+            linesObject.transform.SetParent(chartArea, false);
+            chartLines = linesObject.AddComponent<TelemetryLines>();
+            chartLines.raycastTarget = false;
+            chartLines.rectTransform.anchorMin = Vector2.zero;
+            chartLines.rectTransform.anchorMax = Vector2.one;
+            chartLines.rectTransform.sizeDelta = Vector2.zero;
+        }
+
         // Setup title
         if (titleText != null)
             titleText.text = "TELEMETRY";
@@ -150,12 +163,7 @@ public class TelemetryChart : MonoBehaviour
 
     private void ClearChart()
     {
-        foreach (var line in chartLines)
-        {
-            if (line != null)
-                DestroyImmediate(line);
-        }
-        chartLines.Clear();
+        if (chartLines != null) chartLines.Clear();
     }
 
     private void UpdateLabels()
@@ -231,7 +239,7 @@ public class TelemetryChart : MonoBehaviour
 
     private void DrawLine(Vector2[] points, Color color, string name)
     {
-        if (points.Length < 2) return;
+        if (points.Length < 2 || chartLines == null) return;
 
         // Calculate adaptive step size based on container size and performance settings
         int totalSegments = points.Length - 1;
@@ -251,30 +259,8 @@ public class TelemetryChart : MonoBehaviour
             float segmentLength = Vector2.Distance(p1, p2);
             if (segmentLength < minSegmentLength) continue;
 
-            GameObject lineObj = new GameObject($"{name}_Seg_{i}");
-            lineObj.transform.SetParent(chartArea, false);
-
-            RectTransform lineRect = lineObj.AddComponent<RectTransform>();
-
-            // Calculate line properties
-            Vector2 direction = p2 - p1;
-            float distance = direction.magnitude;
-            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-
-            // Set line properties - responsive to container size
-            float responsiveLineWidth = lineWidth * GetContainerScale();
-            lineRect.anchorMin = new Vector2(0, 0);
-            lineRect.anchorMax = new Vector2(0, 0);
-            lineRect.sizeDelta = new Vector2(distance, responsiveLineWidth);
-            lineRect.anchoredPosition = p1 + direction * 0.5f;
-            lineRect.localRotation = Quaternion.AngleAxis(angle, Vector3.forward);
-
-            // Add Image component with solid color
-            Image lineImage = lineObj.AddComponent<Image>();
-            lineImage.color = color;
-            lineImage.raycastTarget = false;
-
-            chartLines.Add(lineObj);
+            // Line width follows the container size
+            chartLines.Add(p1, p2, color, lineWidth * GetContainerScale());
         }
     }
 

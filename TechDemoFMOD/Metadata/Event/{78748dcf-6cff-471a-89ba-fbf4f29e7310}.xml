@@ -2,13 +2,13 @@
 <objects serializationModel="Studio.02.02.00">
 	<object class="Event" id="{78748dcf-6cff-471a-89ba-fbf4f29e7310}">
 		<property name="name">
-			<value>FighterEngine</value>
+			<value>BomberEngine</value>
 		</property>
 		<property name="outputFormat">
 			<value>2</value>
 		</property>
 		<relationship name="folder">
-			<destination>{75780489-2e0e-4014-b5b1-fcf95b726bf5}</destination>
+			<destination>{7b3f70a8-fe69-45d9-bf5e-6266b8acece7}</destination>
 		</relationship>
 		<relationship name="mixer">
 			<destination>{1647ac4d-9faf-48fa-8733-0c022d2e0b65}</destination>
