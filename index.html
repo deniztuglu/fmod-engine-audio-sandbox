@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Interactive Audio Sandbox – Deniz Tuglu</title>
+    <style>html { background: #000 }</style>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Tech Demo Website</div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      // iPads identify as Macs, but Macs have no touch screen.
+      var isHandheld = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      var isPoster = isHandheld && window.self !== window.top;
+      var loaderUrl = buildUrl + "/Web.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + (isHandheld ? "/Phone.data.unityweb" : "/Web.data.unityweb"),
+        frameworkUrl: buildUrl + "/Web.framework.js.unityweb",
+        codeUrl: buildUrl + "/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Tech Demo Website",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (isHandheld) {
+        // Three pixels per point costs memory and speed with no visible gain here.
+        config.devicePixelRatio = Math.min(window.devicePixelRatio, 2);
+
+        // Without this, an iPhone in silent mode mutes the demo.
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        if (isPoster) {
+          var posterStyle = document.createElement('style');
+          posterStyle.textContent = `
+            #phone-poster { position: fixed; inset: 0; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding: 32px 24px; background: linear-gradient(transparent 45%, #000d 75%), url(TemplateData/phone-poster.jpg) center / cover #000; color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; text-decoration: none }
+            #phone-poster b { padding: 14px 32px; background: #e6d27a; color: #000; font-size: 18px }`;
+          document.head.appendChild(posterStyle);
+          var poster = document.createElement('a');
+          poster.id = 'phone-poster';
+          poster.href = location.href;
+          poster.target = '_top';
+          poster.innerHTML = '<b>Play the demo</b><span>Hold the throttle to hear the engine. Drag to look around, pinch to zoom.</span>';
+          document.body.appendChild(poster);
+        }
+
+        if (!isPoster) {
+          var style = document.createElement('style');
+          style.textContent = `
+            html, body { background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+            #phone-fullscreen { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23e6d27a%27 stroke-width=%272%27%3E%3Cpath d=%27M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5%27/%3E%3C/svg%3E") no-repeat center / 28px }
+            @media (orientation: landscape) { #phone-fullscreen { right: auto; left: 27% } }
+            :fullscreen #phone-fullscreen { display: none }`;
+          document.head.appendChild(style);
+          if (document.fullscreenEnabled) {
+            var fullscreenButton = document.createElement('button');
+            fullscreenButton.id = 'phone-fullscreen';
+            fullscreenButton.setAttribute('aria-label', 'Fullscreen');
+            fullscreenButton.onclick = () => document.documentElement.requestFullscreen();
+            document.querySelector('#unity-container').appendChild(fullscreenButton);
+          }
+        }
+
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
+      }
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                // Phones pause sound when you switch apps, lock the screen or take a call. FMOD only turns it on
+                // once, on the first touch, and Safari ignores that if the finger slid (WebKit bug 248265).
+                for (const event of ['touchstart', 'touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(event, () => {
+                  const audio = unityInstance.Module.mContext || unityInstance.Module.context;
+                  if (audio && audio.state !== 'running') audio.resume();
+                });
+                document.querySelector("#unity-loading-bar").style.display = "none";
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      if (!isPoster) document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>
